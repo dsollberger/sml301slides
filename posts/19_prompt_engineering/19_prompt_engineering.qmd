@@ -1,0 +1,811 @@
+---
+title: "Prompt Engineering and Topic Modeling"
+author: "Derek Sollberger"
+date: "2026-11-16"
+format:
+  html:
+    toc: true
+---
+
+
+# 19: Prompt Engineering
+
+## Learning Objectives
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- Motivate transformer interpretability
+- Introduce prompt engineering
+- Introduce topic modeling
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+![prompt engineering](images/prompt_engineering_overview.png)
+
+* image source: [Cobus Greyling](https://www.humanfirst.ai/blog/12-prompt-engineering-techniques)
+
+:::
+
+::::
+
+
+# Review: Convolutions
+
+## Math
+
+> discrete convolution
+
+$$(f * g)[n] = \displaystyle\sum_{m = -\infty}^{\infty} f[m]g[n-m]$$
+
+> continuous convolution
+
+$$(f * g)(t) = \displaystyle\int_{-\infty}^{\infty} f(\tau)g(t-\tau) \, d\tau$$
+
+## Spatial Convolution
+
+![spatial convolution](images/convolution_animation.gif)
+
+* image source: [spatial-lang.org](https://spatial-lang.org/conv)
+
+## Max Pool
+
+![max pool](images/cnn_max_pool.png)
+
+* image source: [Dhanush Kumar](https://medium.com/@danushidk507/max-pooling-ef545993b6e4)
+
+## Edge Detection
+
+> first derivative
+
+$$f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$$
+
+> second derivative
+
+$$\begin{array}{rcl}
+  f''(x) & \approx & \frac{\frac{f(x + h) - f(x)}{h} - \frac{f(x) - f(x-h)}{h}}{h} \\
+  ~ & = & \frac{f(x + h) - 2f(x) + f(x - h)}{h^{2}} \\
+\end{array}$$
+
+![edge detection](images/Edge-detection-filters-in-edge-detection-layers.png)
+
+* image source: [Jaemin Jeong, et al](https://www.researchgate.net/publication/348490048_Filter_combination_learning_for_CNN_model_compression)
+
+
+# Interpretability
+
+::: {.callout-note}
+## Interpretability
+
+Ideally, we would want our machine learning models to have **interpretability** where we could describe the effect of each coefficient in the model.  However, as technologies advanced, we sacrificed interpretability for deep learning.
+:::
+
+
+## Example: Spam Filters
+
+::::: {.panel-tabset}
+
+### before ML
+
+:::: {.columns}
+
+::: {.column width="45%"}
+*Keyword* filters
+
+* watches
+* wtches
+* watch3s
+* watchhes
+* ...
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+![spam email](images/spam_watches.png)
+
+* image source: [Secure List](https://securelist.com/spam-in-february-2013/36951/)
+:::
+
+::::
+
+### after ML
+
+:::: {.columns}
+
+::: {.column width="45%"}
+![Naive Bayes Classifier](images/naive_bayes_spam_filter.png)
+
+* image source: [Arthur V Ratz](https://www.codeproject.com/articles/Na-ve-Bayesian-Anti-Spam-Filter-Using-Node-JS-Java#comments-section)
+
+> In 2002, Paul Graham used Bayes' Rule as part of his algorithms to greatly decrease false positive rates of unwanted e-mails ("spam").   Let $H^{c}$ be the event that an e-mail is "spam".  Let $W$ be the event that an e-mail contains a trigger word such as "watches".  Suppose that
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+
+
+- the probability that an e-mail contains that word given that it is spam is 17\%
+- the probability that an e-mail contains that word given that it is not spam is 9\%
+- the probability that a randomly selected e-mail message is spam is 80\%
+
+> Find the probability that an e-mail message is spam, given that the trigger word appears.
+
+* across large vocabulary
+* broad movement toward *semantic* associations
+
+:::
+
+::::
+
+:::::
+
+
+## Example: Credit Card Fraud
+
+::::: {.panel-tabset}
+
+### before ML
+
+:::: {.columns}
+
+::: {.column width="45%"}
+Finanical companies would send text messages and/or phone calls for *anomalies* or suspicious activity.
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+![fraud notification](images/credit_card_fraud_notification.png)
+
+* image source: [Merchants & Marine Bank](https://mandmbank.com/introducing-text-alerts/)
+:::
+
+::::
+
+### after ML
+
+:::: {.columns}
+
+::: {.column width="45%"}
+![financial cybersecurity](images/Cyber-Security-for-the-Banking.png)
+
+* image source: [Enterprise Edges](https://threatcop.com/blog/cybersecurity-in-banking/)
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+Cybersecurity firms develop robust systems to protect against a variety of attacks.
+:::
+
+::::
+
+:::::
+
+
+## Convolutional Neural Networks
+
+![CNN architecture](images/cnn_architecture.png)
+
+:::: {.columns}
+
+::: {.column width="45%"}
+
+::: {.callout-tip}
+## Intuitively
+
+* edge detection
+* object detection
+* color scales
+* hue contrast
+* ...
+:::
+	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+::: {.callout-warning}
+## Actually
+
+billions of weights and bias parameters trained on thousands of image files
+:::
+:::
+
+::::
+
+* image source: [MK Gurucharan](https://www.upgrad.com/blog/basic-cnn-architecture/)
+
+
+## Transformers
+
+![multi-head attention](images/multi_head_attention.png)
+
+:::: {.columns}
+
+::: {.column width="45%"}
+
+::: {.callout-tip}
+## Intuitively
+
+* grammar
+* syntax
+* sarcasm
+* jargon
+* ...
+:::
+	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+::: {.callout-warning}
+## Actually
+
+optimized for training in the encoded reduced dimension space
+:::
+:::
+
+::::
+
+* image source: [Damien Benveniste](https://newsletter.theaiedge.io/p/the-transformer-architecture-v2)
+
+::: {.callout-tip}
+## Cutting Edge Research
+
+Investigations into the embeddings signals
+
+* representation engineering
+* mechanistic interpretability
+:::
+
+
+# LLM Hyperparameters
+
+::: {.callout-tip}
+## Hyperparameters
+
+In machine learning, a hyperparameter is a parameter that can be set in order to define any configurable part of a model's learning process. Hyperparameters can be classified as either model hyperparameters (such as the topology and size of a neural network) or algorithm hyperparameters (such as the learning rate and the batch size of an optimizer). These are named hyperparameters in contrast to parameters, which are characteristics that the model learns from the data. 
+---[Wikipedia](https://en.wikipedia.org/wiki/Hyperparameter_(machine_learning))
+:::
+
+
+::: {.callout-warning}
+## DCP1
+:::
+
+
+## Temperature
+
+::: {.callout-note}
+## Temperature
+
+For this hyperparameter, **temperature** rescales logits before applying a softmax
+
+$$p_{i} = \frac{e^{z_{i}/T}}{\sum_{i=1}^{n} e^{z_{i}/T}}$$
+
+* $T = 0$: greedy selection of softmax
+* low temperature (e.g. $T = 0.301$): more deterministic output
+* high temperature (e.g. $T = 1.301$): more creative output
+:::
+
+![temperature sampling](images/temperature_sampling-1.png)
+
+* image source: [Marcus D.R. Klarqvist](https://www.mdrk.io/temperature-samplig-in-ai/)
+
+
+
+## Hallucinations
+
+::: {.callout-warning}
+## Hallucinations
+
+"Hallucination happens when an AI model makes stuff up. It’s a big reason why many companies are hesitant to incorporate LLMs into their workflows." --- [Chip Huyen](https://huyenchip.com/2023/05/02/rlhf.html)
+
+:::
+
+![hallucination evals](images/10-hallucination.png)
+
+* image source: [Ouyang et al, 2022](https://huyenchip.com/2023/05/02/rlhf.html) paper about RLHF (reinforcement learning with human feedback)
+
+
+
+
+
+
+
+## Top-p
+
+::: {.callout-note}
+## Top-p
+
+For this hyperparameter, **top-p** (aka **nucleus sampling**) restricts the possible outputs to those whose *cumulative softmax* is at most $P_{\text{top}}$
+
+$$i \text{ where } \sum_{j = 1}^{i} \frac{e^{z_{i}}}{\sum_{i=1}^{n} e^{z_{i}}} \leq P_{\text{top}}$$
+
+* low top-p (e.g. `top_p` = 0.301): more deterministic output
+* high top-p (e.g. `top_p` = 0.903): more creative output
+:::
+
+![top-p sampling](images/top_p_sampling.png)
+
+* image source: [Daniel Puente Viejo](https://www.linkedin.com/pulse/science-control-how-temperature-topp-topk-shape-large-puente-viejo-u88yf/)
+
+
+## Application
+
+::: {.callout-tip collapse="true"}
+
+## hyperparameter tuning intuition
+
+* high temperature, high `top-p`: brainstorming
+* low temperature, low `top-p`: email generation
+* high temperature, low `top-p`: creative writing
+* low temperature, high `top-p`: translation
+
+**Table 6-1** from *Hands-On Large Language Models* by Jay Alammar and Maarten Grottendorst
+
+:::
+
+
+# Data History: Neural Networks
+
+::::: {.panel-tabset}
+
+## neuron
+
+![neuron](images/neuron.png)
+
+* image source: [Interactive Biology](https://interactivebiology.com/3439/the-neuron-internal-structure/)
+
+## perceptron
+
+![perceptron](images/perceptron.png)
+
+* image source: [Muneeb S Ahmad](https://muneebsa.medium.com/deep-learning-101-lesson-7-perceptron-f6a698d81be8)
+
+## net
+
+![neural network](images/neural_networks-007.png)
+
+* image source: [TikZ](https://tikz.net/neural_networks/)
+
+## eyes
+
+![cat eyes](images/cat_eyes.png)
+
+* image source: [Bark & Whiskers](https://www.barkandwhiskers.com/2025-06-13-dilated-cat-eyes/)
+
+## vision
+
+![vision signals](images/visual_cells.png)
+
+* image source: [Why Machines Learn](https://www.penguinrandomhouse.com/books/677608/why-machines-learn-by-anil-ananthaswamy/) by Anil Ananthaswamy
+
+## reception
+
+![Cruelty in Labs](images/Zak_cruelty_in_labs.png)
+
+* newspaper article: [NY Times](https://www.nytimes.com/1983/05/16/opinion/cruelty-in-labs.html), May 16, 1983
+
+## researchers
+
+![Harvard Medical School](images/retrospective.png)
+
+* image source: [Harvard Medical School](https://magazine.hms.harvard.edu/articles/our-mind)
+
+:::::
+
+# Prompt Engineering
+
+## Complexity
+
+* persona
+* instruction
+* context
+* format
+* audience
+* tone
+* data
+
+from *Hands-On Large Language Models* by Jay Alammar and Maarten Grottendorst
+
+
+::: {.callout-warning}
+## DCP2
+:::
+
+
+# Ethics Corner: Reverse Engineering
+
+:::: {.columns}
+
+::: {.column width="40%"}
+![reverse engineering](images/reverse_engineering.png)
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="50%"}
+> Reverse-engineering games for converting them between systems is currently a hot topic, and it's getting messier by the day. According to multiple user claims, Anthropic's Claude Code and/or **Opus 5.5 model are blocking attempts at innocuous reverse-engineering**, including but not limited to those using the popular Reverse Engineer Anything (REA) tool. That issue may be linked to a text rule that's now in force, which allegedly instructs the model to **avoid "[recreating] a specific existing game."** The updated rule appears to be a move to limit a flood of AI-cracked and cloned titles, with some game devs even recently being hit by extortion scams that threaten to clone their game demos into complete games before they have a chance to finish and release the original.
+
+--- source: [Tom's Hardware](https://www.tomshardware.com/tech-industry/artificial-intelligence/anthropics-ai-model-is-now-blocking-attempts-at-video-game-recreation-and-cloning-users-also-claim-non-malicious-generic-reverse-engineering-tasks-are-blocked)
+:::
+
+::::
+
+
+
+# BERT
+
+## Transformers
+
+* Encoder-only: BERT
+
+> bidirectional encoder representations from transformers
+
+* Decoder-only: GPT
+
+> generative pre-trained transformer
+
+## Encoders vs Decoders
+
+![BERT vs GPT](images/BERT_vs_GPT.png)
+
+* image source: [Ronak Verma](https://www.linkedin.com/pulse/bert-vs-gpt-which-better-llm-model-ronak-verma-xeixc/)
+
+## Applications
+
+* BERT
+
+    * text classification
+    * data labeling
+    * recommender
+    * sentiment analysis
+    
+* GPT
+
+    * content generation
+    * conversational chatbots
+
+
+
+# BERTopic
+
+![BERTopic modularity](images/BERTopic_modularity.png)
+
+* image source: [Maarten Grootenhorst](https://maartengr.github.io/BERTopic/algorithm/algorithm.html#visual-overview)
+
+
+# Industry
+
+::: {.callout-tip collapse="true"}
+## Job Searches
+
+If you are applying for jobs/internships, I (Derek) am willing to volunteer as a job reference.
+
+Examples:
+
+* SML 201 (Fall 2024)
+
+    * undergrad student internship in Germany
+    
+        * bioinformatics
+    
+* SML 301 (Spring 2025)
+
+    * alum ML engineer at NYC AI think-tank
+    
+        * medical AI
+        
+    * alum CBE engineer at NJ factory
+        
+        * biological processes
+        
+* SML 301 (Fall 2025)
+
+    * SPIA alum applied to Fulbright scholarship
+
+:::
+
+## Guest Speaker
+
+![Athlyticz](images/Athlyticz_flyer.png)
+
+::: {.callout-warning}
+## DCP3
+:::
+
+# Derek's AI Projects
+
+::::: {.panel-tabset}
+
+## project 1
+
+### Longitudinal Sentiment Analysis
+
+![Hamilton, et al](images/Hamilton_topics.png)
+
+## project 2
+
+### Abstract Topic Modeling
+
+:::: {.columns}
+
+::: {.column width="60%"}
+![BERTopic](images/BERT_topic.png)	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="30%"}
+organize topics from abstracts from
+
+* Journal of Data Science Education
+* Journal of Biology Education
+
+Image credit: [Ashwin Rachha](https://medium.com/@ashwin_rachha/topic-modeling-with-quantized-large-language-models-llms-a-comprehensive-guide-9331c6936073)
+
+:::
+
+::::
+
+## project 3
+
+### Home Economics
+
+:::: {.columns}
+
+::: {.column width="45%"}
+![receipt bookkeeping](images/receipts.png)
+
+* image source: [Recycle This Pittsburgh](https://recyclethispgh.com/item/paper-receipts/)
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+
+* scan grocery receipts
+* OCR
+* AI text decoding
+* code expense report
+
+:::
+
+::::
+
+## project 4
+
+### Foreign Language Tutor
+
+:::: {.columns}
+
+::: {.column width="50%"}
+![proficiency levels](images/German_language_levels.png)	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="40%"}
+LLM prompting. "I am at the A2 level in German.  Help me advance to B1."
+
+* organize vocabulary words
+* create lesson plans
+* make quizzes
+
+Image credit: [Smarter German](https://smartergerman.com/blog/german-language-levels/)
+:::
+
+::::
+
+
+
+:::::
+
+# Case Study: Color Sensitivity
+
+* Derek Sollberger, Princeton University
+* Hayley Orndorf, BioMADE
+
+::::: {.panel-tabset}
+
+## Introduction
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- We hope to build a CNN to classify pictures in terms of susceptibility to color blindness
+- Train model on Ishihara data set
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+![301](images/ishihara_example_301.png)
+:::
+
+::::
+
+## Data Description
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- [Kaggle data set](https://www.kaggle.com/datasets/dupeljan/ishihara-blind-test-cards) by Dupeljan
+- synethetic set of 1400 Ishihara blind test cards
+- digits 0 to 9
+- Google fonts
+- for exploring dichromacy:
+
+    1. protanopia
+    2. deuteranopia
+    3. tritanopia
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+![color vision deficiency](images/color_vision_deficiency.png)
+
+* image source: [Male, et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9498227/)
+:::
+
+::::
+
+## novel
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- Run model on novel images from the Princeton Art Museum
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+![labeling](images/results_collage.png)
+:::
+
+::::
+
+## tuning
+
+### Future Directions
+
+* better data
+
+    * increase data set by factor of 10
+    * recenter, resize, rotations, shears
+
+* model architecture
+
+    * more hidden layers
+    * 3D convolutions
+    * vary filter sizes
+    
+* hyperparameter search
+
+* validate results
+
+* regression model
+
+    * goal: image's susceptibility to color vision deficiency
+
+
+:::::
+
+
+
+
+
+
+
+
+
+# Quo Vadimus?
+
+:::: {.columns}
+
+::: {.column width="40%"}
+
+* Exam on Wednesday (Nov 18)
+
+    * refer to Canvas page for more information
+
+* due this Friday (Nov 20):
+
+    - Precept 9 (1 hour)
+    - Data Glimpse (30 minutes)
+    
+        * one per group
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="50%"}
+
+Our SML 301 lecture session for **Monday, November 23** will be in-person.
+
+* guest speaker from industry
+
+:::
+
+::::
+
+
+# Footnotes
+
+::: {.callout-note collapse="true"}
+
+## (optional) Additional Resources and References
+
+
+
+:::
+
+::: {.callout-note collapse="true"}
+## Session Info
+
+```{r}
+sessionInfo()
+```
+:::
+
+
+:::: {.columns}
+
+::: {.column width="45%"}
+	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+
+:::
+
+::::
