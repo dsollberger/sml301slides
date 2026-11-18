@@ -1,0 +1,21 @@
+{
+  "hash": "d5bc23aa929250c4249ba83d3fce78b4",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Exam Day\"\nauthor: \"Derek Sollberger\"\ndate: \"2026-11-18\"\nformat:\n  html:\n    toc: true\n    theme: cerulean\n---\n\n# SML 301\n\n## Exam\n\n* Receive one question packet and one answer packet\n* Keep paper packets closed until proctors announce start\n* When done/time, turn in both packets\n\n\n::: {.cell}\n\n:::\n\n\n\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n\n```{=html}\n<countdown-timer class=\"countdown\" id=\"timer_aefabc78\" minutes=\"80\" seconds=\"0\" update-every=\"1\" tabindex=\"0\" style=\"right:0;bottom:0;\"></countdown-timer>\n```\n\n:::\n:::\n\n\n\n\n\n",
+    "supporting": [
+      "exam_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {
+      "include-in-header": [
+        "<link href=\"../../site_libs/countdown-0.6.0/countdown.css\" rel=\"stylesheet\" />\n<script src=\"../../site_libs/countdown-0.6.0/countdown.js\"></script>\n"
+      ]
+    },
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

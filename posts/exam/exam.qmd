@@ -1,0 +1,38 @@
+---
+title: "Exam Day"
+author: "Derek Sollberger"
+date: "2026-11-18"
+format:
+  html:
+    toc: true
+    theme: cerulean
+---
+
+# SML 301
+
+## Exam
+
+* Receive one question packet and one answer packet
+* Keep paper packets closed until proctors announce start
+* When done/time, turn in both packets
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# library("corrplot")
+library("countdown")
+# library("tidyverse")
+```
+
+
+
+
+```{r}
+#| echo: false
+countdown(minutes = 80, seconds = 0)
+```
+
+
+
+
