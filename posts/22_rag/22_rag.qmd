@@ -657,6 +657,31 @@ Protect Access to PGT-M for Serious Genetic Diseases and Respect the Reproductiv
 
 ::::
 
+# SML 311
+
+:::: {.columns}
+
+::: {.column width="40%"}
+![SML 311](images/SML_311_flyer.png)	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="50%"}
+* SML 311
+* Experimental Design and Causal Inference for Intelligent Systems
+* Spring 2027
+* Mondays and Wednesdays
+* 1:20 p.m. to 2:40 p.m.
+
+> Experimental design and causal inference provide a general statistical framework for learning from experiments and observational data. AI agents are systems that combine models with tools to perform tasks. Evaluating such systems requires statistical evidence about task performance, effects of interventions and conditions for generalization. Topics include randomized and quasi-experiments, confounding, regression adjustment, matching, propensity scores, difference-in-differences, regression discontinuity and instrumental variables. Assignments introduce the methods through classical applications and extend them to evaluating AI agents.
+
+
+:::
+
+::::
 
 # Quo Vadimus?
 
