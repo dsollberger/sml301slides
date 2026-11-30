@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/22_rag/22_rag.html",
       "/posts/exam/exam.html",
       "/posts/19_prompt_engineering/19_prompt_engineering.html",
       "/posts/18_attention/18_attention.html",
@@ -27,6 +28,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/22_rag/22_rag.html",
       "/posts/exam/exam.html",
       "/posts/19_prompt_engineering/19_prompt_engineering.html",
       "/posts/18_attention/18_attention.html",

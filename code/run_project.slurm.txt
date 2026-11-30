@@ -1,0 +1,74 @@
+#!/bin/bash
+#SBATCH --job-name=ishihara          # name shown by squeue
+#SBATCH --nodes=1                    # one computer
+#SBATCH --ntasks=1                   # one program (the notebook)
+#SBATCH --cpus-per-task=8            # CPU cores for loading and preparing the images
+#SBATCH --mem=16G                    # memory for the whole job
+#SBATCH --gres=gpu:1                 # one GPU for ResNet50; delete this line to run on CPUs only
+#SBATCH --time=00:30:00              # time limit (hh:mm:ss); the job is stopped after this
+#SBATCH --output=%x-%j.out           # log file: <job name>-<job id>.out in this folder
+#SBATCH --mail-type=end,fail         # email when the job ends or fails
+##SBATCH --mail-user=<YourNetID>@princeton.edu   # remove one '#' and fill in to get the emails
+
+# Submit from this folder with:
+#     sbatch run_project.slurm
+# Hyperparameters can be passed as options after the script name (Slurm's own options go before it), e.g.
+#     sbatch run_project.slurm --hidden-units 256 --dropout 0.3 --optimizer sgd --learning-rate 0.01 --batch-size 64 --epochs 5
+# Options left out keep the notebook's defaults.
+
+set -eo pipefail                     # stop at the first error
+
+usage() {
+    echo "usage: sbatch run_project.slurm [--hidden-units N] [--dropout RATE] [--optimizer adam|adamw|sgd|rmsprop]"
+    echo "                                [--learning-rate LR] [--batch-size N] [--epochs N]"
+}
+
+# Turn each option into the environment variable the notebook reads
+while [[ $# -gt 0 ]]; do
+    if [[ $1 != -h && $1 != --help && $# -lt 2 ]]; then
+        echo "error: $1 needs a value"; usage; exit 1
+    fi
+    case "$1" in
+        --hidden-units)  export HIDDEN_UNITS="$2" ;;
+        --dropout)       export DROPOUT_RATE="$2" ;;
+        --optimizer)     export OPTIMIZER="$2" ;;
+        --learning-rate) export LEARNING_RATE="$2" ;;
+        --batch-size)    export BATCH_SIZE="$2" ;;
+        --epochs)        export EPOCHS="$2" ;;
+        -h|--help)       usage; exit 0 ;;
+        *)               echo "error: unknown option $1"; usage; exit 1 ;;
+    esac
+    shift 2
+done
+
+module purge
+module load anaconda3/2025.6         # same version as in setup_env.sh
+eval "$(conda shell.bash hook)"     # lets `conda activate` work inside a script
+conda activate ishihara-env
+
+cd "$SLURM_SUBMIT_DIR"               # the folder sbatch was run from
+
+# Compute nodes usually have no internet: use the ResNet50 weights setup_env.sh downloaded
+export HF_HUB_OFFLINE=1
+# Matplotlib needs no screen; draw plots straight into the notebook
+export MPLBACKEND=module://matplotlib_inline.backend_inline
+
+# One time stamp for every output file of this job, e.g. 2026-11-26_143015;
+# the notebook reads RUN_STAMP and uses it for results_<stamp>.txt and accuracy_by_epoch_<stamp>.png
+export RUN_STAMP=$(date +%Y-%m-%d_%H%M%S)
+
+echo "job $SLURM_JOB_ID on $(hostname), started $(date), time stamp $RUN_STAMP"
+echo "hyperparameters: hidden units ${HIDDEN_UNITS:-128}, dropout ${DROPOUT_RATE:-0.2}, optimizer ${OPTIMIZER:-adam}, learning rate ${LEARNING_RATE:-0.001}, batch size ${BATCH_SIZE:-32}, epochs ${EPOCHS:-3}"
+nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || echo "no GPU"
+
+# Run every cell and save the notebook with its output; the original notebook is not changed.
+# timeout=-1: no per-cell time limit (Slurm's --time above is the limit)
+jupyter nbconvert --to notebook --execute slurm_example.ipynb \
+    --output "slurm_example_${RUN_STAMP}.ipynb" \
+    --ExecutePreprocessor.timeout=-1
+
+# An HTML copy that opens in any browser (e.g. download it, or view it in Open OnDemand)
+jupyter nbconvert --to html "slurm_example_${RUN_STAMP}.ipynb"
+
+echo "finished $(date); output files:"
+ls -1 "results_${RUN_STAMP}.txt" "accuracy_by_epoch_${RUN_STAMP}.png" "slurm_example_${RUN_STAMP}".* 2>/dev/null || true

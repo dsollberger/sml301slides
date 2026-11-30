@@ -1,0 +1,720 @@
+---
+title: "Retrieval Augmented Generation"
+author: "Derek Sollberger"
+date: "2026-11-30"
+format:
+  html:
+    toc: true
+---
+
+# Start
+
+## Learning Objectives
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- Introduce the Adroit computing cluster
+- Walk through  prompt engineering
+- Agile Ethics: Discuss governmental regulation in AI
+:::
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="45%"}
+![Retrieval Augmented Generation](images/rag.png)
+
+:::
+
+::::
+
+# Adroit Cluster
+
+## Overview
+
+- Adroit is meant for smaller jobs and for developing, debugging, and testing code.
+- It is built like Princeton's larger clusters (e.g., Della, Tiger), so it works well as training for later work on those clusters.
+- It is a Beowulf cluster acquired through a partnership between Dell and OIT.
+- Compute nodes:
+  - "all" partition: 64 CPU-cores, 512 GB memory per node
+  - "class" partition: 32 CPU-cores, 384 GB RAM per node
+  - 1 AMD node with 128 CPU-cores
+  - 3 GPU nodes plus 1 visualization node
+- Run `snodes` for current node details.
+
+![Schematic diagram of the Adroit cluster](images/adroit_cluster_diagram.png)
+
+*Image credit: Princeton Research Computing*
+
+::: {.callout-tip}
+## How to Access Adroit
+
+- First request an account, then log in through SSH.
+- Individual access: fill out the *Adroit Registration* form.
+:::
+
+::: {.callout-note}
+### Logging in (SSH)
+
+- VPN is required from off-campus.
+- Command:
+
+  ```bash
+  ssh <YourNetID>@adroit.princeton.edu
+  ```
+
+- For help, see the Knowledge Base articles *Secure Shell (SSH)* and *SSH troubleshooting*.
+:::
+
+
+
+### MyAdroit Web Portal
+
+- A graphical (browser-based) alternative to the Linux command line: <https://myadroit.princeton.edu> (VPN required from off-campus).
+- You can use it for:
+  - file transfers
+  - interactive jobs with RStudio, Jupyter, Stata, Mathematica, and MATLAB
+  - a graphical desktop on a compute node or the visualization node
+
+![Jupyter for Classes](images/jupyter_for_classes.png)
+
+*Image credit: Princeton Research Computing*
+
+::: {.callout-note}
+## How to Use Adroit
+
+- Adroit runs Linux, so knowing basic Linux commands is strongly recommended (see the *Intro to Linux Command Line* workshop).
+- You also need to know how to use the file system, the module system, and the job scheduler (see the *Guide to Princeton's Research Computing Clusters*).
+- More help is on the Support – How to Get Help page.
+
+:::
+
+::: {.callout-warning}
+## Important Guidelines
+
+- The head (login) node is for interactive work only, such as compiling programs and submitting jobs.
+- Do not run jobs on the head node, except brief tests of a few minutes at most.
+- There are several ways to run Jupyter notebooks without using the head node.
+:::
+
+
+
+
+## Hardware Configuration
+
+::::: {.panel-tabset}
+
+### CPU nodes
+
+| Processor | Nodes | Cores per Node | Memory per Node |
+|---|---|---|---|
+| 2.6 GHz Intel Skylake | 4 | 32 | 384 GB |
+| 2.0 GHz Intel Ice Lake | 5 | 64 | 512 GB |
+
+### GPU nodes
+
+| Processor | GPU | Nodes | CPU-Cores per Node | GPUs per Node | CPU Memory per Node | Memory per GPU |
+|---|---|---|---|---|---|---|
+| 2.6 GHz Intel Sapphire Rapids | A100 | 1 | 48 | 4 | 1 TB | 80 GB |
+| 2.8 GHz Intel Ice Lake | A100 (MIG) | 1 | 48 | 8 | 1 TB | 20 GB |
+| 2.6 GHz Intel Skylake | A40 | 1 | 96 | 2 | 1 TB | 48 GB |
+
+- MIG (Multi-Instance GPU): four 40 GB A100s were split into eight 20 GB GPUs. Each MIG GPU gives about half the performance of a full A100.
+- Run `snodes` for more detail. The full systems table on the Research Computing site has more technical specifications.
+
+
+:::::
+
+# Slurm
+
+::::: {.panel-tabset}
+
+## Overview
+
+* Slurm Workload Manager
+    
+    * Simple Linux Utility for Resource Management
+    
+* Tutorial: [https://researchcomputing.princeton.edu/get-started/guide-princeton-clusters/3-first-slurm-job](https://researchcomputing.princeton.edu/get-started/guide-princeton-clusters/3-first-slurm-job)
+
+![SLURM overview](images/slurm-diagram.png)
+
+* image source: [NVIDIA](https://www.nvidia.com/en-us/software/slurm/)
+
+## Setup
+
+::: {.callout-tip}
+### Environment Creation
+
+You may use AI to create the shell script to help you set up your conda environment
+:::
+
+
+```{.bash filename="setup_env.sh"}
+#!/bin/bash
+# One-time setup on the cluster. Run it on a LOGIN node (compute nodes usually have no internet):
+#
+#     bash setup_env.sh
+#
+# It creates a conda environment called "ishihara-env" with everything the notebook needs,
+# and downloads the ResNet50 weights from HuggingFace so the batch job can run offline.
+
+set -eo pipefail   # stop at the first error
+
+ENV_NAME=ishihara-env
+
+# Load the cluster's Anaconda module. The version differs between clusters:
+# list the ones available with `module avail anaconda3` and use the same one in run_project.slurm.
+module purge
+module load anaconda3/2025.6
+eval "$(conda shell.bash hook)"   # lets `conda activate` work inside a script
+
+# conda-forge supplies Python and Graphviz (the `dot` program used by keras.utils.plot_model)
+conda create --name "$ENV_NAME" --yes --channel conda-forge python=3.12 graphviz pydot
+conda activate "$ENV_NAME"
+
+# TensorFlow with the CUDA libraries it needs to use a GPU, plus everything else.
+# TensorFlow 2.20, not 2.21: on Linux keras-hub needs tensorflow-text, which (Nov 2026) requires TF < 2.21
+pip install "tensorflow[and-cuda]==2.20.*" -r requirements.txt
+
+# Download ResNet50 into the HuggingFace cache (~/.cache/huggingface by default)
+# so that the job can load it with HF_HUB_OFFLINE=1
+python -c "
+import keras_hub
+preset = 'hf://keras/resnet_50_imagenet'
+keras_hub.models.ResNetBackbone.from_preset(preset)
+keras_hub.layers.ResNetImageConverter.from_preset(preset)
+print('ResNet50 weights downloaded')
+"
+
+echo "Done. Submit the job with: sbatch run_project.slurm"
+```
+
+## Submit
+
+::: {.callout-tip}
+### Job Creation
+
+You may use AI to create the Slurm script to run the neural network training
+:::
+
+```{.bash filename="run_project.slurm"}
+#!/bin/bash
+#SBATCH --job-name=ishihara          # name shown by squeue
+#SBATCH --nodes=1                    # one computer
+#SBATCH --ntasks=1                   # one program (the notebook)
+#SBATCH --cpus-per-task=8            # CPU cores for loading and preparing the images
+#SBATCH --mem=16G                    # memory for the whole job
+#SBATCH --gres=gpu:1                 # one GPU for ResNet50; delete this line to run on CPUs only
+#SBATCH --time=00:30:00              # time limit (hh:mm:ss); the job is stopped after this
+#SBATCH --output=%x-%j.out           # log file: <job name>-<job id>.out in this folder
+#SBATCH --mail-type=end,fail         # email when the job ends or fails
+##SBATCH --mail-user=<YourNetID>@princeton.edu   # remove one '#' and fill in to get the emails
+
+# Submit from this folder with:
+#     sbatch run_project.slurm
+# Hyperparameters can be passed as options after the script name (Slurm's own options go before it), e.g.
+#     sbatch run_project.slurm --hidden-units 256 --dropout 0.3 --optimizer sgd --learning-rate 0.01 --batch-size 64 --epochs 5
+# Options left out keep the notebook's defaults.
+
+set -eo pipefail                     # stop at the first error
+
+usage() {
+    echo "usage: sbatch run_project.slurm [--hidden-units N] [--dropout RATE] [--optimizer adam|adamw|sgd|rmsprop]"
+    echo "                                [--learning-rate LR] [--batch-size N] [--epochs N]"
+}
+
+# Turn each option into the environment variable the notebook reads
+while [[ $# -gt 0 ]]; do
+    if [[ $1 != -h && $1 != --help && $# -lt 2 ]]; then
+        echo "error: $1 needs a value"; usage; exit 1
+    fi
+    case "$1" in
+        --hidden-units)  export HIDDEN_UNITS="$2" ;;
+        --dropout)       export DROPOUT_RATE="$2" ;;
+        --optimizer)     export OPTIMIZER="$2" ;;
+        --learning-rate) export LEARNING_RATE="$2" ;;
+        --batch-size)    export BATCH_SIZE="$2" ;;
+        --epochs)        export EPOCHS="$2" ;;
+        -h|--help)       usage; exit 0 ;;
+        *)               echo "error: unknown option $1"; usage; exit 1 ;;
+    esac
+    shift 2
+done
+
+module purge
+module load anaconda3/2025.6         # same version as in setup_env.sh
+eval "$(conda shell.bash hook)"     # lets `conda activate` work inside a script
+conda activate ishihara-env
+
+cd "$SLURM_SUBMIT_DIR"               # the folder sbatch was run from
+
+# Compute nodes usually have no internet: use the ResNet50 weights setup_env.sh downloaded
+export HF_HUB_OFFLINE=1
+# Matplotlib needs no screen; draw plots straight into the notebook
+export MPLBACKEND=module://matplotlib_inline.backend_inline
+
+# One time stamp for every output file of this job, e.g. 2026-11-26_143015;
+# the notebook reads RUN_STAMP and uses it for results_<stamp>.txt and accuracy_by_epoch_<stamp>.png
+export RUN_STAMP=$(date +%Y-%m-%d_%H%M%S)
+
+echo "job $SLURM_JOB_ID on $(hostname), started $(date), time stamp $RUN_STAMP"
+echo "hyperparameters: hidden units ${HIDDEN_UNITS:-128}, dropout ${DROPOUT_RATE:-0.2}, optimizer ${OPTIMIZER:-adam}, learning rate ${LEARNING_RATE:-0.001}, batch size ${BATCH_SIZE:-32}, epochs ${EPOCHS:-3}"
+nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || echo "no GPU"
+
+# Run every cell and save the notebook with its output; the original notebook is not changed.
+# timeout=-1: no per-cell time limit (Slurm's --time above is the limit)
+jupyter nbconvert --to notebook --execute slurm_example.ipynb \
+    --output "slurm_example_${RUN_STAMP}.ipynb" \
+    --ExecutePreprocessor.timeout=-1
+
+# An HTML copy that opens in any browser (e.g. download it, or view it in Open OnDemand)
+jupyter nbconvert --to html "slurm_example_${RUN_STAMP}.ipynb"
+
+echo "finished $(date); output files:"
+ls -1 "results_${RUN_STAMP}.txt" "accuracy_by_epoch_${RUN_STAMP}.png" "slurm_example_${RUN_STAMP}".* 2>/dev/null || true
+
+```
+
+## Linux
+
+* Copy your files into MyAdroit
+
+* Open a new terminal (command-line interface)
+
+* Setup Environment
+
+    ```bash
+    bash setup_env.sh
+    ```
+
+* Run Job
+
+    ```bash
+    sbatch run_project.slurm
+    ```
+
+* Hyperparameters
+
+    - example: using a hidden-layer size with 32, 64, or 128 neurons
+
+    ```bash
+    sbatch run_project.slurm --HIDDEN-STATE 32
+    ```
+
+    ```bash
+    sbatch run_project.slurm --HIDDEN-STATE 64
+    ```
+
+    ```bash
+    sbatch run_project.slurm --HIDDEN-STATE 128
+    ```
+
+:::::
+
+
+
+::: {.callout-warning}
+## DCP1
+:::
+
+# Agile Ethics Activity
+
+<!---
+preimplantation genetic testing 
+--->
+
+## Scene
+
+Picture a biotech startup that specializes in next-generation sequencing (NGS). Their software processes large DNA data files in parallel. At the beginning, such sequencing cost about \$2.5 billion during the Human Genome Project, but that can now be done with NGS for about \$500.
+
+The startup's founders strive to use their understanding of reproductive genetics to improve in vitro fertilization (IVF).  Their teams use NGS on embryos, sequence the DNA, and help parents choose which embryos to cultivate. Overall, this frontier is called **preimplantation genetic testing** (PGT).
+
+The leadership, in hopes of preparing to address a Congressional subcommittee, recruit a diverse set of voices to discuss and debate the issues.
+
+1. Founder scientist
+2. Disability rights advocate
+3. Public health expert
+4. Sickle-cell anemia patient
+
+![preimplantation genetic testing ](images/pgt_dna.png)
+
+* image source: [MAR&Gen](https://www.clinicamargen.com/en/treatments/preimplantation-genetic-testing)
+
+## Agile Ethics
+
+:::: {.columns}
+
+::: {.column width="30%"}
+![Steven Kelts](images/StevenKelts.png)	
+
+* Lecturer in the University Center of Human Values
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="60%"}
+> Technologists can be caught flat-footed, failing to anticipate the social and moral implications of their work. How do we teach students cutting-edge technical skills while also raising their awareness of potential pitfalls before they happen? Our approach, “[Agile Ethics](https://kellercenter.princeton.edu/people/startups-teams/agile-ethics),” **brings together technical skills development through coursework with moral awareness through interactive role-plays**. Agile Ethics role-plays can be plugged into any computing course, anywhere in the country or across the world. Techno-moral decision-making skills are reinforced by simulating the development of products using the tech taught in class. Moral awareness begins with foreseeing the sometimes-hidden consequences of any action (Rest, 1986; and others). In the Agile Ethics simulations, students inhabit roles on an Agile team (engineers, project managers, etc.), while others take on roles in stakeholder groups (corporate board members, tech writers, end users, etc.) to experience ethical dilemmas as they emerge in real tech work. The students make technical and design choices, then discover through successive “sprints” how they can address the moral wrongs they have caused.
+
+---Keller Center at Princeton University
+:::
+
+::::
+
+
+# Prompt Engineering
+
+My students, perhaps as a reflection of the learning environment that I create, are a quiet group of people.  In fact, I set up an anonymous Slido poll each week to receive questions rather than having the students raise their hands.  With that in mind, asking them to vocalize a debate will be quite a shift in expectations.  
+
+To mitigate that unusual request, I want to give each student a 2-page **character sheet** to on-board them into the roles (stated above). I hope that each character sheet provides several possible talking points to encourage and guide the debate.
+
+Even after I read some materials (below in the "RAG" section), I find that I myself am not a writer of debates.  Thus, I shall employ **prompt engineering** to create the bullet-point lists of talking points.  The idea of debate roles lends itself well for the prompt engineering tool.
+
+Following materials found in Chapter 6 of [Hands-On Large Language Models](https://github.com/HandsOnLLM/Hands-On-Large-Language-Models) (by Jay Alammar and Maarten Grootendorst), we can construct an LLM prompt with parts like ...
+
+::: {.callout-tip}
+## Persona
+
+[See the "Roles" section below]
+:::
+
+::: {.callout-note}
+## Instruction
+
+Provide possible debate points and *support a stance*.
+:::
+
+::: {.callout-tip}
+## Context
+
+The list should *express several key points* that can help a debate team and quickly state important information for the scene.
+:::
+
+::: {.callout-note}
+## Format
+
+Create a bullet-point overview that summarizes the *debate stance* and also provide a concise paragraph that initiates the debate.
+:::
+
+::: {.callout-tip}
+## Audience
+
+We are at a USA government meeting with a subcommittee of Congress.  We are hoping to inform our Congress members about the issues about *governmental regulation in PGT*.
+:::
+
+::: {.callout-note}
+## Tone
+
+The tone should be informative and professional.
+:::
+
+::: {.callout-tip}
+## Data
+
+[https://en.wikipedia.org/wiki/Preimplantation_genetic_diagnosis](https://en.wikipedia.org/wiki/Preimplantation_genetic_diagnosis)
+:::
+
+Continuing with the materials found in Chapter 6 of [Hands-On Large Language Models](https://github.com/HandsOnLLM/Hands-On-Large-Language-Models), I used the [Phi-3-mini-4k-instruct](https://huggingface.co/microsoft/Phi-3-mini-4k-instruct) LLM (made by Microsoft) and its tokenizer to process these prompts.
+
+
+
+# RAG
+
+So far, I have found neat resources that include
+
+* **American College of Obstetricians and Gynecologists**: [Preimplantation Genetic Testing: Committee of Genetics](https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2020/03/preimplantation-genetic-testing)
+* **American Society for Reproductive Medicine**: [Indications and management of preimplantation genetic testing for monogenic conditions: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/)
+* **Cleveland Clinic**: [Preimplantation Genetic Testing (PGT)](https://my.clevelandclinic.org/health/diagnostics/preimplantation-genetic-testing-pgt)
+* **Human Fertilization & Embryology Authority**: [Pre-implantation genetic testing for monogenic disorders (PGT-M) and Pre-implantation genetic testing for chromosomal structural rearrangements (PGT-SR)](https://www.hfea.gov.uk/treatments/embryo-testing-and-treatments-for-disease/pre-implantation-genetic-testing-for-monogenic-disorders-pgt-m-and-pre-implantation-genetic-testing-for-chromosomal-structural-rearrangements-pgt-sr)
+* **Journal of General and Family Medicine**: [Ethical considerations of gene editing and genetic selection](https://pmc.ncbi.nlm.nih.gov/articles/PMC7260159/)
+
+::: {.callout-note}
+### Revisions
+
+Take on a **retrieval-augmented generation** (RAG) mindset by either having each persona ask for more debate points from the specialized literature (i.e. more specialized than just the Wikipedia article) or simply augment the data first and then perform the prompt engineering again.
+:::
+
+![Retrieval Augmented Generation](images/rag.png)
+
+
+## Python
+
+Most of this code comes from [Chapter 6](https://colab.research.google.com/github/HandsOnLLM/Hands-On-Large-Language-Models/blob/main/chapter06/Chapter%206%20-%20Prompt%20Engineering.ipynb) of *Hands-On Large Language Models* by Jay Alammar and Maarten Grootendorst
+
+::::: {.panel-tabset}
+
+### loading
+
+```{python}
+#| eval: false
+
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, logging, pipeline
+
+# load texts
+with open('genetic_testing.txt', 'r') as file:
+    genetic_testing = file.read()
+
+text_data = genetic_testing
+```
+
+### tokenizer
+
+```{python}
+#| eval: false
+
+model = AutoModelForCausalLM.from_pretrained(
+    "microsoft/Phi-3-mini-4k-instruct",
+    device_map="cuda",
+    # quantization_config=quant_config,
+    torch_dtype="auto",
+    trust_remote_code=False,
+)
+tokenizer = AutoTokenizer.from_pretrained("microsoft/Phi-3-mini-4k-instruct")
+```
+
+### pipeline
+
+```{python}
+#| eval: false
+
+pipe = pipeline(
+    "text-generation",
+    model=model,
+    tokenizer=tokenizer,
+    return_full_text=False,
+    max_new_tokens=1000,  # Phi-3-mini's 4k context must hold prompt + output
+    do_sample=False,
+)
+```
+
+### prompt engineering
+
+```{python}
+#| eval: false
+
+persona_ceo = ...
+persona_dra = ...
+persona_ph = ...
+persona_patient = ...
+
+instruction = "Provide possible debate points and support a stance.\n"
+context = "The list should express several key points that can help a debate team and quickly state important information for the scene.\n"
+data_format = "Create a bullet-point overview that summarizes the debate stance and also provide a concise paragraph that initiates the debate.\n"
+audience = "We are at a government meeting with a subcommittee of Congress. We are hoping to inform our Congress members about the issues about governmental regulation in preimplantation genetic testing.\n"
+tone = "The tone should be informative and professional.\n"
+text = text_data  # the underlying data
+data = f"Reference text: {text}"
+```
+
+### text generation
+
+```{python}
+#| eval: false
+
+query = persona_ceo + instruction + context + data_format + audience + tone + data
+messages = [{"role": "user", "content": query}]
+
+outputs = pipe(messages)
+print(outputs[0]["generated_text"])
+```
+
+:::::
+
+## Prompt Construction
+
+```{python}
+#| eval: false
+
+query = persona_ceo + instruction + context + data_format + audience + tone + data
+```
+
+Color key: <span style = "color:#FF0000;">persona</span>, <span style = "color:#FFA500;">instruction</span>, <span style = "color:#B8860B;">context</span>, <span style = "color:#008000;">format</span>, <span style = "color:#0000FF;">audience</span>, <span style = "color:#4B0082;">tone</span>, <span style = "color:#9400D3;">data</span>
+
+<span style = "color:#FF0000;">You are one of the scientists behind next-generation sequencing (NGS) and the co-founder of a NGS firm.  You helped build PGT-A because you believe that giving families the most complete information available is essential to preventing avoidable suffering. You see screenings for trisomies---including Down Syndrome---as part of responsible clinical transparency.  Patients deserve full knowledge about the embryos they may implant, and you feel strongly that withholding medically relevant information violates their trust.</span> <span style = "color:#FFA500;">Provide possible debate points and support a stance.</span> <span style = "color:#B8860B;">The list should express several key points that can help a debate team and quickly state important information for the scene.</span> <span style = "color:#008000;">Create a bullet-point overview that summarizes the debate stance and also provide a concise paragraph that initiates the debate.</span> <span style = "color:#0000FF;">We are at a government meeting with a subcommittee of Congress. We are hoping to inform our Congress members about the issues about governmental regulation in preimplantation genetic testing.</span> <span style = "color:#4B0082;">The tone should be informative and professional.</span> <span style = "color:#9400D3;">Reference text: [the websites' text]</span>
+
+
+# Roles
+
+Upon consultation with Dr Steven Kelts, I took his advice and clarified the objective for each role.  The AI LLM created the rest of the character sheets via prompt engineering (outlined above) along with more data (i.e. more text articles) and the objectives
+
+::::: {.panel-tabset}
+
+## Founder/Scientist
+
+::: {.callout-note}
+### persona
+
+You are one of the scientists behind next-generation sequencing (NGS) and the co-founder of a NGS firm.  You helped build PGT-A because you believe that giving families the most complete information available is essential to preventing avoidable suffering. You see screenings for trisomies---including Down Syndrome---as part of responsible clinical transparency.  Patients deserve full knowledge about the embryos they may implant, and you feel strongly that withholding medically relevant information violates their trust.
+:::
+
+::: {.callout-tip}
+### objective
+
+Protect Patient Access to Comprehensive Genetic Information Through Responsible PGT-A Regulation.
+:::
+
+## Disability Rights Advocate
+
+::: {.callout-note}
+### persona
+
+You are a disability rights advocate invited into the advisory panel.  Many of your family have Down Syndrome and you have witnessed their joy, dignity, and social contributions. You worry that including Down Syndrome in early embryo screening implicitly sends a message that people like your loved ones are less valued or undesirable.  You are concerned this could worsen stigma, reduce societal support, and undermine ongoing efforts toward inclusion and disability justice.
+:::
+
+::: {.callout-tip}
+### objective
+
+Regulate PGT in a Way That Protects Disability Rights, Human Dignity, and Social Inclusion
+:::
+
+
+## Public Health Expert
+
+::: {.callout-note}
+### persona
+
+You are a public health expert specializing in genetic diversity who now works at the NGS firm.  You are deeply worried about population-level effects of large-scale selection against monogenic mutations.  Selecting against harmful mutation also reduces genetic variation in the surrounding region---a process whose consequences we cannot fully predict. You often cite examples like dog breeding, where selecting for temperament unintentionally changed snout shape and coat color.  Furthermore, lack of genetic diversity can also make us more susceptible to pathogens.  You believe caution is necessary to avoid unintended long-term consequences that could affect the entire population, so we should only use PGT-M when absolutely necessary.
+:::
+
+::: {.callout-tip}
+### objective
+
+Preserve Genetic Diversity and Apply PGT-M Only When Medically Justified
+:::
+
+
+## Sickle-Cell Anemia Patient
+
+::: {.callout-note}
+### persona
+
+You are a member of the advisory group and someone living with sickle cell anemia.  You know the chronic pain, hospital visits, and life-limiting complications of the disease firsthand. You want future families---including your own---to have the option to avoid passing this on.  You feel frustrated that discussions about population-level diversity overshadowed the lived realities of those suffering now.  You believe individuals deserve the right to protect their children from debilitating disorders.
+:::
+
+::: {.callout-tip}
+### objective
+
+Protect Access to PGT-M for Serious Genetic Diseases and Respect the Reproductive Choices of Affected Families
+:::
+
+:::::
+
+
+# Activity
+
+::: {.callout-tip}
+## Consolidation (10 minutes)
+
+* Read your 2-page character sheet
+* Discuss the talking points with your neighbor
+:::
+
+::: {.callout-warning}
+## DCP2
+:::
+
+::: {.callout-warning}
+## Debate (10 minutes)
+
+* We will cycle through the groups in order
+
+   * Say one talking point per turn
+   
+* Share speaking duties with fellow classmates
+:::
+
+::: {.callout-warning}
+## DCP3
+:::
+
+
+## Future Directions
+
+:::: {.columns}
+
+::: {.column width="45%"}
+![Sway](images/heterodox_academy_sway.png)
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+### Sway
+
+* AI-aided debate software
+
+> Instructors across over 80 universities are using the HxA-supported AI-guided app [Sway](https://www.swaybeta.ai/) to give thousands of students structured practice in constructive disagreement on contentious issues. Data from student conversations show significant shifts in openness and understanding after using the tool, demonstrating how Sway can strengthen open inquiry and viewpoint diversity in classrooms of any size — and on any topic.
+
+:::
+
+::::
+
+
+# Quo Vadimus?
+
+:::: {.columns}
+
+::: {.column width="40%"}
+
+* due this Friday (Dec 4):
+
+    - Precept 10 (45 minutes)
+    - CLO_after survey (10 minutes)
+    
+* semester projects will be due Dec 16
+
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="50%"}
+
+![GTA on PC?](images/GTA_on_PC.png)
+
+* image source: Hesamation
+
+:::
+
+::::
+
+
+# Footnotes
+
+::: {.callout-note collapse="true"}
+## Session Info
+
+```{r}
+sessionInfo()
+```
+:::
+
+:::: {.columns}
+
+::: {.column width="45%"}
+	
+:::
+
+::: {.column width="10%"}
+	
+:::
+
+::: {.column width="45%"}
+
+:::
+
+::::
+
+
+::::: {.panel-tabset}
+
+:::::
