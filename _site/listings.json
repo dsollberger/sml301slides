@@ -2,6 +2,7 @@
   {
     "listing": "/blog.html",
     "items": [
+      "/posts/23_data/23_data.html",
       "/posts/22_rag/22_rag.html",
       "/posts/exam/exam.html",
       "/posts/19_prompt_engineering/19_prompt_engineering.html",
@@ -28,6 +29,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/23_data/23_data.html",
       "/posts/22_rag/22_rag.html",
       "/posts/exam/exam.html",
       "/posts/19_prompt_engineering/19_prompt_engineering.html",

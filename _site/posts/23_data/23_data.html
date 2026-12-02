@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Derek Sollberger">
+<meta name="dcterms.date" content="2026-12-02">
+
+<title>Data Management – SML 301 Slides</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-29b139f52e1b4087b0c9e4528fec9435.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SML 301 Slides</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Lecture Sessions</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#start" id="toc-start" class="nav-link active" data-scroll-target="#start">Start</a>
+  <ul class="collapse">
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link" data-scroll-target="#learning-objectives">Learning Objectives</a></li>
+  </ul></li>
+  <li><a href="#prompt-augmentation" id="toc-prompt-augmentation" class="nav-link" data-scroll-target="#prompt-augmentation">Prompt Augmentation</a>
+  <ul class="collapse">
+  <li><a href="#in-context-learning" id="toc-in-context-learning" class="nav-link" data-scroll-target="#in-context-learning">In-Context Learning</a></li>
+  <li><a href="#chain-prompting" id="toc-chain-prompting" class="nav-link" data-scroll-target="#chain-prompting">Chain Prompting</a></li>
+  <li><a href="#chain-of-thought" id="toc-chain-of-thought" class="nav-link" data-scroll-target="#chain-of-thought">Chain of Thought</a></li>
+  <li><a href="#tree-of-thought" id="toc-tree-of-thought" class="nav-link" data-scroll-target="#tree-of-thought">Tree of Thought</a></li>
+  </ul></li>
+  <li><a href="#token-cost" id="toc-token-cost" class="nav-link" data-scroll-target="#token-cost">Token Cost</a>
+  <ul class="collapse">
+  <li><a href="#tokenization" id="toc-tokenization" class="nav-link" data-scroll-target="#tokenization">Tokenization</a></li>
+  <li><a href="#cost-comparison" id="toc-cost-comparison" class="nav-link" data-scroll-target="#cost-comparison">Cost Comparison</a></li>
+  <li><a href="#economies-of-scale" id="toc-economies-of-scale" class="nav-link" data-scroll-target="#economies-of-scale">Economies of Scale</a></li>
+  <li><a href="#prompt-complexity-versus-cost" id="toc-prompt-complexity-versus-cost" class="nav-link" data-scroll-target="#prompt-complexity-versus-cost">Prompt Complexity versus Cost</a></li>
+  </ul></li>
+  <li><a href="#multipass" id="toc-multipass" class="nav-link" data-scroll-target="#multipass">Multipass</a></li>
+  <li><a href="#case-study-ishihara-plates" id="toc-case-study-ishihara-plates" class="nav-link" data-scroll-target="#case-study-ishihara-plates">Case Study: Ishihara Plates</a>
+  <ul class="collapse">
+  <li><a href="#dataset" id="toc-dataset" class="nav-link" data-scroll-target="#dataset">Dataset</a></li>
+  <li><a href="#class-imbalance" id="toc-class-imbalance" class="nav-link" data-scroll-target="#class-imbalance">Class Imbalance</a></li>
+  <li><a href="#directory-structure" id="toc-directory-structure" class="nav-link" data-scroll-target="#directory-structure">Directory Structure</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#batches" id="toc-batches" class="nav-link" data-scroll-target="#batches">Batches</a></li>
+  <li><a href="#preparing-batches-for-a-model" id="toc-preparing-batches-for-a-model" class="nav-link" data-scroll-target="#preparing-batches-for-a-model">Preparing Batches for a Model</a></li>
+  </ul></li>
+  <li><a href="#feature-extraction" id="toc-feature-extraction" class="nav-link" data-scroll-target="#feature-extraction">Feature Extraction</a>
+  <ul class="collapse">
+  <li><a href="#color-histograms" id="toc-color-histograms" class="nav-link" data-scroll-target="#color-histograms">Color Histograms</a></li>
+  <li><a href="#jitter" id="toc-jitter" class="nav-link" data-scroll-target="#jitter">Jitter</a>
+  <ul class="collapse">
+  <li><a href="#color-jitter-image-augmentation" id="toc-color-jitter-image-augmentation" class="nav-link" data-scroll-target="#color-jitter-image-augmentation">Color Jitter (Image Augmentation)</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#foundation-model" id="toc-foundation-model" class="nav-link" data-scroll-target="#foundation-model">Foundation Model</a></li>
+  <li><a href="#pipeline" id="toc-pipeline" class="nav-link" data-scroll-target="#pipeline">Pipeline</a>
+  <ul class="collapse">
+  <li><a href="#preparing-batches-for-resnet50" id="toc-preparing-batches-for-resnet50" class="nav-link" data-scroll-target="#preparing-batches-for-resnet50">Preparing Batches for ResNet50</a></li>
+  <li><a href="#transfer-learning" id="toc-transfer-learning" class="nav-link" data-scroll-target="#transfer-learning">Transfer Learning</a></li>
+  <li><a href="#classifying-a-new-image" id="toc-classifying-a-new-image" class="nav-link" data-scroll-target="#classifying-a-new-image">Classifying a New Image</a></li>
+  </ul></li>
+  <li><a href="#ethics-enclave-algorithmic-bias" id="toc-ethics-enclave-algorithmic-bias" class="nav-link" data-scroll-target="#ethics-enclave-algorithmic-bias">Ethics Enclave: Algorithmic Bias</a>
+  <ul class="collapse">
+  <li><a href="#definition" id="toc-definition" class="nav-link" data-scroll-target="#definition">Definition</a></li>
+  <li><a href="#example" id="toc-example" class="nav-link" data-scroll-target="#example">Example</a></li>
+  </ul></li>
+  <li><a href="#gradio" id="toc-gradio" class="nav-link" data-scroll-target="#gradio">Gradio</a>
+  <ul class="collapse">
+  <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
+  <li><a href="#tutorials" id="toc-tutorials" class="nav-link" data-scroll-target="#tutorials">Tutorials</a>
+  <ul class="collapse">
+  <li><a href="#huggingface" id="toc-huggingface" class="nav-link" data-scroll-target="#huggingface">HuggingFace</a></li>
+  <li><a href="#fast.ai" id="toc-fast.ai" class="nav-link" data-scroll-target="#fast.ai">Fast.ai</a></li>
+  </ul></li>
+  <li><a href="#example-audiobot" id="toc-example-audiobot" class="nav-link" data-scroll-target="#example-audiobot">Example: AudioBot</a>
+  <ul class="collapse">
+  <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#sml-311" id="toc-sml-311" class="nav-link" data-scroll-target="#sml-311">SML 311</a></li>
+  <li><a href="#quo-vadimus" id="toc-quo-vadimus" class="nav-link" data-scroll-target="#quo-vadimus">Quo Vadimus?</a></li>
+  <li><a href="#footnotes" id="toc-footnotes" class="nav-link" data-scroll-target="#footnotes">Footnotes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data Management</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Derek Sollberger </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 2, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="start" class="level1">
+<h1>Start</h1>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning Objectives</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Explore tokenization</li>
+<li>Discuss class imbalance</li>
+<li>Look over Ishihara example</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+
+</div>
+</div>
+</section>
+</section>
+<section id="prompt-augmentation" class="level1">
+<h1>Prompt Augmentation</h1>
+<section id="in-context-learning" class="level2">
+<h2 class="anchored" data-anchor-id="in-context-learning">In-Context Learning</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/In_context_learning.png" class="img-fluid figure-img"></p>
+<figcaption>in-context learning</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.prompthub.us/blog/in-context-learning-guide">PromptHub</a></li>
+</ul>
+</section>
+<section id="chain-prompting" class="level2">
+<h2 class="anchored" data-anchor-id="chain-prompting">Chain Prompting</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/prompt-chaining-example.png" class="img-fluid figure-img"></p>
+<figcaption>chain prompting</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.ibm.com/think/topics/prompt-chaining">Gadesha and Kavlakoglu</a></li>
+</ul>
+</section>
+<section id="chain-of-thought" class="level2">
+<h2 class="anchored" data-anchor-id="chain-of-thought">Chain of Thought</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/chain_of_thought.png" class="img-fluid figure-img"></p>
+<figcaption>chain of thought</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://arxiv.org/abs/2201.11903">Wei et al</a></li>
+</ul>
+</section>
+<section id="tree-of-thought" class="level2">
+<h2 class="anchored" data-anchor-id="tree-of-thought">Tree of Thought</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tree_of_thought.png" class="img-fluid figure-img"></p>
+<figcaption>tree of thought</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.tha.de/en/Types-of-prompting.html">Technische Hochschule Augsburg</a></li>
+</ul>
+</section>
+</section>
+<section id="token-cost" class="level1">
+<h1>Token Cost</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tokens
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“<strong>Tokens</strong> are words, character sets, or combinations of words and punctuation that are generated by large language models (LLMs) when they decompose text. Tokenization is the first step in training. The LLM analyzes the semantic relationships between tokens, such as how commonly they’re used together or whether they’re used in similar contexts. After training, the LLM uses those patterns and relationships to generate a sequence of output tokens based on the input sequence.” —<a href="https://learn.microsoft.com/en-us/dotnet/ai/conceptual/understanding-tokens">Microsoft Learn</a></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example Corpus
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<pre><code>Tokenization is at the heart of much weirdness of LLMs. Do not brush it off.
+
+127 + 677 = 804
+1275 + 6773 = 8041
+
+Egg.
+I have an Egg.
+egg.
+EGG.
+
+만나서 반가워요. 저는 OpenAI에서 개발한 대규모 언어 모델인 ChatGPT입니다. 궁금한 것이 있으시면 무엇이든 물어보세요.
+
+for i in range(1, 101):
+    if i % 3 == 0 and i % 5 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)</code></pre>
+<ul>
+<li>source: <a href="https://colab.research.google.com/drive/1y0KnCFZvGVf_odSfcNAws6kcDD7HsI0L?usp=sharing#scrollTo=pkAPaUCXOhvW">Andrej Karpathy</a>’s lecture on the GPT tokenizer</li>
+</ul>
+</div>
+</div>
+</div>
+<section id="tokenization" class="level2">
+<h2 class="anchored" data-anchor-id="tokenization">Tokenization</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tokenization_examples.png" class="img-fluid figure-img"></p>
+<figcaption>tokenization</figcaption>
+</figure>
+</div>
+<ul>
+<li>app: <a href="https://tiktokenizer.vercel.app/">TikTokenizer</a></li>
+</ul>
+</section>
+<section id="cost-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="cost-comparison">Cost Comparison</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/gpt_claude2_pricing2.png" class="img-fluid figure-img"></p>
+<figcaption>comparing the major LLMs</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.merlin.tech/llm-costs/">Merlin Tech</a>, August 28, 2023</li>
+</ul>
+</section>
+<section id="economies-of-scale" class="level2">
+<h2 class="anchored" data-anchor-id="economies-of-scale">Economies of Scale</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/token_cost_over_time.png" class="img-fluid figure-img"></p>
+<figcaption>token cost over time</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://marginalrevolution.com/marginalrevolution/2024/08/the-falling-cost-of-tokens.html">Marginal Revolution</a>, August 25, 2024</li>
+</ul>
+</section>
+<section id="prompt-complexity-versus-cost" class="level2">
+<h2 class="anchored" data-anchor-id="prompt-complexity-versus-cost">Prompt Complexity versus Cost</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/fine_tuning_cost.png" class="img-fluid figure-img"></p>
+<figcaption>fine tuning and costs</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://medium.com/@mary.schwaber/few-shot-prompting-vs-fine-tuning-a-cost-efficiency-perspective-5bf00257c3e8">Mary Schwaber</a></li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-empty-content callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>DCP1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+
+</div>
+</div>
+</section>
+</section>
+<section id="multipass" class="level1">
+<h1>Multipass</h1>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">overview</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">1</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">2</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">3</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">4</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-6-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-6" role="tab" aria-controls="tabset-1-6" aria-selected="false" href="">5</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>This semester, Derek tried out a series of “Multipass” assignments to aid in the literature review process</p>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/multipass_from_movie.png" class="img-fluid figure-img"></p>
+<figcaption>“multipass!”</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.imdb.com/title/tt0119116/">The Fifth Element</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li><p>Copy-and-paste the content of the paper into a word cloud generator (such as <a href="www.wordclouds.com">www.wordclouds.com</a>). Copy-and-paste the word cloud (or upload the image) back here.</p></li>
+<li><p>Based on your word cloud, what do you think the research paper is about?</p></li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="bag-of-words" class="level3">
+<h3 class="anchored" data-anchor-id="bag-of-words">Bag of Words</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/bag_of_words.png" class="img-fluid figure-img"></p>
+<figcaption>bag of words</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://medium.com/@vamshiprakash001/an-introduction-to-bag-of-words-bow-c32a65293ccc">Vamshi Prakash</a></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Summarize the abstract, introduction, and conclusion of the paper (with about 3 sentences here).</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="topic-modeling" class="level3">
+<h3 class="anchored" data-anchor-id="topic-modeling">Topic Modeling</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/topic_modeling.png" class="img-fluid figure-img"></p>
+<figcaption>topic modeling</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://medium.com/nanonets/topic-modeling-with-lsa-psla-lda-and-lda2vec-555ff65b0b05">Joyce Xu</a></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+<div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Ask an AI chatbot (e.g.&nbsp;ChatGPT, Claude) to give you an overview of the paper’s topic. Also, please indicate which chatbot you used.</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="large-language-models" class="level3">
+<h3 class="anchored" data-anchor-id="large-language-models">Large Language Models</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/llm.png" class="img-fluid figure-img"></p>
+<figcaption>foundation models</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.labellerr.com/blog/an-introduction-to-large-language-models-llms/">Sumit Singh</a></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+<div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Prompt the chatbot to also polish your writing above (from Questions 2 and 3). Place the chatbot’s response here.</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="retrieval-augmented-generation" class="level3">
+<h3 class="anchored" data-anchor-id="retrieval-augmented-generation">Retrieval Augmented Generation</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/rag.png" class="img-fluid figure-img"></p>
+<figcaption>RAG</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.minervacq.com/post/make-customer-service-reps-smarter-with-rag-retrieval-augmented-generation">Minerva CQ</a></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+<div id="tabset-1-6" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-6-tab">
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Finally, combine the results from the above tasks into one paragraph. Please have the majority of the work as your own work.</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="human-in-the-loop" class="level3">
+<h3 class="anchored" data-anchor-id="human-in-the-loop">Human in the Loop</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/human_loop.png" class="img-fluid figure-img"></p>
+<figcaption>Human in the Loop</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://hai.stanford.edu/news/humans-loop-design-interactive-ai-systems">Stanford HAI</a></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="case-study-ishihara-plates" class="level1">
+<h1>Case Study: Ishihara Plates</h1>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Synthetic Ishihara plates: a disc of coloured dots on a white square</li>
+<li>Class label = colour <strong>type</strong>, given by the folder name: <code>type_1</code>, <code>type_2</code>, <code>type_3</code><br>
+</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/ishihara_example_301.png" class="img-fluid figure-img"></p>
+<figcaption>Ishihara plates</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="class-imbalance" class="level2">
+<h2 class="anchored" data-anchor-id="class-imbalance">Class Imbalance</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li><code>type_3</code> has twice as many images as the other two classes (class imbalance)</li>
+<li>Baseline:
+<ul>
+<li>random guessing: 33% accuracy</li>
+<li>always guessing <code>type_3</code>: 50% accuracy<br>
+</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/class_imbalance.png" class="img-fluid figure-img"></p>
+<figcaption>class imbalance</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="directory-structure" class="level2">
+<h2 class="anchored" data-anchor-id="directory-structure">Directory Structure</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Data split into <code>training_data/</code> (1,120 images) and <code>test_data/</code></li>
+<li>Recursive <code>tree()</code> generator prints the folder layout<br>
+</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/directory_structure.png" class="img-fluid figure-img"></p>
+<figcaption>directory structure</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<section id="image-glimpse" class="level3">
+<h3 class="anchored" data-anchor-id="image-glimpse">Image Glimpse</h3>
+<ul>
+<li>Random sample of 8 training images, titled by class folder<br>
+</li>
+</ul>
+</section>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="removing-the-background" class="level3">
+<h3 class="anchored" data-anchor-id="removing-the-background">Removing the Background</h3>
+<ul>
+<li>Black out the white surround, but keep the white gaps between dots</li>
+<li><code>remove_background</code>: find the disc’s edges → centre and radius → zero every pixel outside the circle</li>
+<li>Works on a whole batch in TensorFlow, so it fits in the data pipeline</li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="batches" class="level2">
+<h2 class="anchored" data-anchor-id="batches">Batches</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<section id="batch-preparation" class="level3">
+<h3 class="anchored" data-anchor-id="batch-preparation">Batch Preparation</h3>
+<ul>
+<li><code>keras.utils.image_dataset_from_directory</code> reads the folder-per-class layout
+<ul>
+<li>Subfolders become classes 0–2 in alphabetical order</li>
+<li>Images (about 290–600 px square) resized to 224 × 224</li>
+<li>Batch size 32; training data shuffled (seed 301), test data not<br>
+</li>
+</ul></li>
+</ul>
+</section>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<section id="batch-structure" class="level2">
+<h2 class="anchored" data-anchor-id="batch-structure">Batch Structure</h2>
+<ul>
+<li>Image tensor shape <code>(batch, height, width, channels)</code>, pixel values 0–255</li>
+<li>One integer label per image</li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="preparing-batches-for-a-model" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-batches-for-a-model">Preparing Batches for a Model</h2>
+<ul>
+<li>Remove background → rescale pixels to 0–1 → <code>prefetch</code></li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-empty-content callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>DCP2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+
+</div>
+</div>
+</section>
+</section>
+<section id="feature-extraction" class="level1">
+<h1>Feature Extraction</h1>
+<section id="color-histograms" class="level2">
+<h2 class="anchored" data-anchor-id="color-histograms">Color Histograms</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/color_histogram_type_2.png" class="img-fluid figure-img"></p>
+<figcaption>color histograms</figcaption>
+</figure>
+</div>
+</section>
+<section id="jitter" class="level2">
+<h2 class="anchored" data-anchor-id="jitter">Jitter</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/color_histogram_jittered_type_2.png" class="img-fluid figure-img"></p>
+<figcaption>color histograms</figcaption>
+</figure>
+</div>
+<section id="color-jitter-image-augmentation" class="level3">
+<h3 class="anchored" data-anchor-id="color-jitter-image-augmentation">Color Jitter (Image Augmentation)</h3>
+<ul>
+<li>Augmentation: random small changes to training images for more variety and better generalisation</li>
+<li><code>color_jitter</code> changes four things, with a fresh random amount per image
+<ul>
+<li>Brightness (±20%)</li>
+<li>Contrast (±20%)</li>
+<li>Saturation (±20%)</li>
+<li>Hue (±0.03 of the colour wheel, about ±11°)</li>
+</ul></li>
+<li>Only the dots are jittered; white pixels stay white</li>
+<li>Caution: here the label <em>is</em> the colour scheme, so strong jitter (especially hue) could make labels wrong</li>
+<li><em>Applied to training data only</em>; test data stays unaltered
+<ul>
+<li>What the Jitter Looks Like: one plate per type plus four jittered versions (seed 0)</li>
+</ul></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="foundation-model" class="level1">
+<h1>Foundation Model</h1>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Transfer learning: ResNet50 (trained on ImageNet) used as a <strong>frozen feature extractor</strong></li>
+<li>Loaded with KerasHub from <code>hf://keras/resnet_50_imagenet</code> (about 95 MB download, then cached)</li>
+<li><strong>Backbone</strong>: the network without ImageNet’s 1,000-class output layer</li>
+<li><strong>Image converter</strong>: ResNet50’s own preprocessing (resize and ImageNet normalisation)</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/Visualization-of-the-improved-ResNet-50-model-architecture.png" class="img-fluid figure-img"></p>
+<figcaption>ResNet50</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.researchgate.net/figure/Visualization-of-the-improved-ResNet-50-model-architecture_fig3_391517574">Wen, et al</a></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="pipeline" class="level1">
+<h1>Pipeline</h1>
+<section id="preparing-batches-for-resnet50" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-batches-for-resnet50">Preparing Batches for ResNet50</h2>
+<ul>
+<li>Jitter (if <code>RESNET_JITTER = True</code>) → remove background → image converter</li>
+<li>Jitter applied <strong>on the fly</strong>: fresh random jitter every epoch, without growing the dataset</li>
+<li><code>color_jitter</code> wrapped in <code>tf.py_function</code> to run inside <code>tf.data</code></li>
+<li>Test batches never jittered</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/Visualization-of-the-improved-ResNet-50-model-architecture.png" class="img-fluid figure-img"></p>
+<figcaption>ResNet50</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.researchgate.net/figure/Visualization-of-the-improved-ResNet-50-model-architecture_fig3_391517574">Wen, et al</a></li>
+</ul>
+</section>
+<section id="transfer-learning" class="level2">
+<h2 class="anchored" data-anchor-id="transfer-learning">Transfer Learning</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li><p>Global average pooling: 7 × 7 × 2048 → 2048 numbers per image</p></li>
+<li><p>Dense hidden layer with ReLU (<code>HIDDEN_UNITS = 128</code>)</p></li>
+<li><p>Dropout (0.2)</p></li>
+<li><p>Dense softmax output, one unit per class</p></li>
+<li><p>Only the head is trained (262,272 + 387 weights)</p>
+<ul>
+<li>Adam optimiser</li>
+<li>sparse categorical cross-entropy<br>
+</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/classification_head.png" class="img-fluid figure-img"></p>
+<figcaption>new classification head</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="classifying-a-new-image" class="level2">
+<h2 class="anchored" data-anchor-id="classifying-a-new-image">Classifying a New Image</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li>Set <code>IMAGE_FILE</code> (e.g.&nbsp;<code>princeton_tiger.png</code>)</li>
+<li>Same steps as the training data
+<ul>
+<li>Centre-crop to a square, resize to 224 × 224</li>
+<li>Remove the background</li>
+<li>ImageNet normalisation</li>
+</ul></li>
+<li>Output: one probability per type (adds up to 1), plotted as a bar chart</li>
+<li>Caution: there’s no “none of these” option, so a non-plate image still gets confident-looking probabilities</li>
+<li>See: Precept 10<br>
+</li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/princeton_tiger.png" class="img-fluid figure-img"></p>
+<figcaption>novel image</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="ethics-enclave-algorithmic-bias" class="level1">
+<h1>Ethics Enclave: Algorithmic Bias</h1>
+<section id="definition" class="level2">
+<h2 class="anchored" data-anchor-id="definition">Definition</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/algorithmic_bias_book.png" class="img-fluid figure-img"></p>
+<figcaption>algorithmic bias</figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+<blockquote class="blockquote">
+<p>Algorithmic bias occurs when systematic errors in machine learning algorithms produce unfair or discriminatory outcomes. It often reflects or reinforces existing socioeconomic, racial and gender biases.</p>
+</blockquote>
+<p>— <a href="https://www.ibm.com/think/topics/algorithmic-bias">IBM</a></p>
+</div>
+</div>
+</section>
+<section id="example" class="level2">
+<h2 class="anchored" data-anchor-id="example">Example</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/misidentified_suspect.png" class="img-fluid figure-img"></p>
+<figcaption>suspect</figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:50%;">
+<blockquote class="blockquote">
+<p>Parks was completely innocent—he’d been thirty miles away when the [shoplifting] occurred—but he spent ten days in jail before his lawyers could prove the mistake</p>
+</blockquote>
+<ul>
+<li>First, police accepted what turned out to be a fake identification card as a real photograph of the suspect.</li>
+<li>Second, they sought a warrant to arrest Parks based solely on a facial recognition match to the fake photo.</li>
+<li>Third, a judge signed off on that arrest warrant without demanding more evidence.</li>
+</ul>
+<p>— <a href="https://nyupress.org/9781479838295/your-data-will-be-used-against-you/">Your Data Will be Used Against You</a></p>
+<p>… took place in <a href="https://www.cnn.com/2021/04/29/tech/nijeer-parks-facial-recognition-police-arrest">Woodbridge, New Jersey</a></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-empty-content callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>DCP3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+
+</div>
+</div>
+</section>
+</section>
+<section id="gradio" class="level1">
+<h1>Gradio</h1>
+<section id="installation" class="level2">
+<h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<p>We can now install <code>gradio</code> (say, within a virtual environment) with</p>
+<pre><code>pip install gradio</code></pre>
+</section>
+<section id="tutorials" class="level2">
+<h2 class="anchored" data-anchor-id="tutorials">Tutorials</h2>
+<section id="huggingface" class="level3">
+<h3 class="anchored" data-anchor-id="huggingface">HuggingFace</h3>
+<p><a href="https://huggingface.co/learn/llm-course/en/chapter9/1">HuggingFace Gradio Tutorials</a></p>
+</section>
+<section id="fast.ai" class="level3">
+<h3 class="anchored" data-anchor-id="fast.ai">Fast.ai</h3>
+<p><a href="https://forums.fast.ai/t/lesson-2-gradio-app-for-image-segmentation/113696">Image Segmentation app</a></p>
+</section>
+</section>
+<section id="example-audiobot" class="level2">
+<h2 class="anchored" data-anchor-id="example-audiobot">Example: AudioBot</h2>
+<p>Here we look at an example Gradio app from <a href="https://www.assemblyai.com/blog/getting-started-with-huggingfaces-gradio">AssemblyAI</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_1.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+<ul>
+<li>input: users can upload or record an audio file</li>
+<li>output: AI analyses of the audio file</li>
+</ul>
+<section id="outputs" class="level3">
+<h3 class="anchored" data-anchor-id="outputs">Outputs</h3>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">transcript</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">speakers</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">attention</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="">summary</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_2.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_3.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_4.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_5.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_6.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">topics</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">sentiment</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-3" role="tab" aria-controls="tabset-3-3" aria-selected="false" href="">entities</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-4" role="tab" aria-controls="tabset-3-4" aria-selected="false" href="">content</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_7.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_8.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-3-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-3-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_9.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-3-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-4-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/audio_bot_10.png" class="img-fluid figure-img"></p>
+<figcaption>AudioBot</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="sml-311" class="level1">
+<h1>SML 311</h1>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/SML_311_flyer.png" class="img-fluid figure-img"></p>
+<figcaption>SML 311</figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:50%;">
+<ul>
+<li>SML 311</li>
+<li>Experimental Design and Causal Inference for Intelligent Systems</li>
+<li>Spring 2027</li>
+<li>Mondays and Wednesdays</li>
+<li>1:20 p.m. to 2:40 p.m.</li>
+</ul>
+<blockquote class="blockquote">
+<p>Experimental design and causal inference provide a general statistical framework for learning from experiments and observational data. AI agents are systems that combine models with tools to perform tasks. Evaluating such systems requires statistical evidence about task performance, effects of interventions and conditions for generalization. Topics include randomized and quasi-experiments, confounding, regression adjustment, matching, propensity scores, difference-in-differences, regression discontinuity and instrumental variables. Assignments introduce the methods through classical applications and extend them to evaluating AI agents.</p>
+</blockquote>
+</div>
+</div>
+</section>
+<section id="quo-vadimus" class="level1">
+<h1>Quo Vadimus?</h1>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li><p>due this Friday (Dec 4):</p>
+<ul>
+<li>Precept 10 (45 minutes)</li>
+<li>CLO_after survey (10 minutes)</li>
+</ul></li>
+<li><p>semester projects will be due Dec 16</p></li>
+</ul>
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/Consulting_Comedy_20261130.png" class="img-fluid figure-img"></p>
+<figcaption>landscape</figcaption>
+</figure>
+</div>
+<ul>
+<li>image source: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7533264401097977856/">Consulting Comedy</a></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="footnotes" class="level1">
+<h1>Footnotes</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Session Info
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 10 x64 (build 19045)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_United States.utf8 
+[2] LC_CTYPE=English_United States.utf8   
+[3] LC_MONETARY=English_United States.utf8
+[4] LC_NUMERIC=C                          
+[5] LC_TIME=English_United States.utf8    
+
+time zone: America/New_York
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] htmlwidgets_1.6.4 compiler_4.6.1    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.1       htmltools_0.5.9   otel_0.2.0        rstudioapi_0.19.0
+ [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
+[13] xfun_0.57         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:45%;">
+
+</div><div class="column" style="width:10%;">
+
+</div><div class="column" style="width:45%;">
+
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"></ul>
+<div class="tab-content">
+
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
